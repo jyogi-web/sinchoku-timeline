@@ -9,7 +9,7 @@ import * as db from "../db.ts";
 import type { Env } from "../env.ts";
 import { syncContributions } from "../contribution-sync.ts";
 import { fetchUser, isValidLogin } from "../github.ts";
-import { helpText, list, msg, ranking as rankingText } from "../messages.ts";
+import { helpText, list, msg, myState, ranking as rankingText } from "../messages.ts";
 import { buildRankingText, rankStats } from "../ranking.ts";
 import { editOriginalResponse, getChannel, getGuildMember, getGuildRoles } from "./api.ts";
 import { canPost, computeChannelPermissions, isThread } from "./permissions.ts";
@@ -64,6 +64,8 @@ export async function handleCommand(env: Env, interaction: Interaction, ctx: Exe
         return await listUsers(env);
       case "ranking":
         return await ranking(env, interaction.token, userId, ctx);
+      case "state":
+        return await state(env, userId);
       case "config":
         return await config(env, interaction, data.options?.[0]);
       case "help":
@@ -143,7 +145,7 @@ async function star(env: Env, discordUserId: string, enabled: boolean): Promise<
 async function listUsers(env: Env): Promise<Response> {
   const users = await db.listUsers(env.DB);
   if (users.length === 0) return reply(list.empty(), false);
-  const lines = users.map((u) => list.line(u.github_login, u.push_enabled === 1, u.star_enabled === 1));
+  const lines = users.map((u) => list.line(u.github_login));
   return reply([list.heading(users.length), ...lines].join("\n"), false);
 }
 
@@ -166,6 +168,13 @@ async function ranking(env: Env, interactionToken: string, discordUserId: string
     })(),
   );
   return reply(rankingText.loading(), false);
+}
+
+// ---- /state（自分の設定。本人にだけ見える） ----
+async function state(env: Env, userId: string): Promise<Response> {
+  const user = await db.getUser(env.DB, userId);
+  if (!user) return reply(msg.registerFirst());
+  return reply(myState.line(user.push_enabled === 1, user.star_enabled === 1, user.github_login));
 }
 
 // ---- /config channel <#チャンネル> ----

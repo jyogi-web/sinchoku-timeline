@@ -45,6 +45,10 @@ export const commands = [
     description: "登録者の一覧を表示する",
   },
   {
+    name: "state",
+    description: "自分の設定を表示する",
+  },
+  {
     name: "config",
     // Discord ではサブコマンドを持つコマンドにも説明が必須。仕様書に文言がないため仮置き
     description: "設定を変更する",
