@@ -47,6 +47,10 @@ export interface WatchEventPayload {
   action: string; // "started"（スターを付けた）
 }
 
+export interface CreateEventPayload {
+  ref_type: string; // "repository" | "branch" | "tag"
+}
+
 export interface GitHubCommit {
   sha: string;
   commit: { message: string };
