@@ -60,6 +60,8 @@ export async function handleCommand(env: Env, interaction: Interaction, ctx: Exe
         return await star(env, userId, data.options?.[0]?.name === "on");
       case "push":
         return await push(env, userId, data.options?.[0]?.name === "on");
+      case "repo":
+        return await repo(env, userId, data.options?.[0]?.name === "on");
       case "list":
         return await listUsers(env);
       case "ranking":
@@ -141,6 +143,13 @@ async function star(env: Env, discordUserId: string, enabled: boolean): Promise<
   return reply(enabled ? msg.starOn() : msg.starOff());
 }
 
+// ---- /repo on|off ----
+async function repo(env: Env, discordUserId: string, enabled: boolean): Promise<Response> {
+  const updated = await db.setRepoEnabled(env.DB, discordUserId, enabled, Date.now());
+  if (!updated) return reply(msg.registerFirst());
+  return reply(enabled ? msg.repoOn() : msg.repoOff());
+}
+
 // ---- /list（全員に見える） ----
 async function listUsers(env: Env): Promise<Response> {
   const users = await db.listUsers(env.DB);
@@ -174,7 +183,7 @@ async function ranking(env: Env, interactionToken: string, discordUserId: string
 async function state(env: Env, userId: string): Promise<Response> {
   const user = await db.getUser(env.DB, userId);
   if (!user) return reply(msg.registerFirst());
-  return reply(myState.line(user.push_enabled === 1, user.star_enabled === 1, user.github_login));
+  return reply(myState.line(user.push_enabled === 1, user.star_enabled === 1, user.repo_enabled === 1, user.github_login));
 }
 
 // ---- /config channel <#チャンネル> ----

@@ -23,6 +23,8 @@ const COLOR_PR = 0x2da44e; // 緑
 const COLOR_COMMIT = 0x3b82f6; // 青
 const COLOR_STAR = 0xeab308; // 黄（仮）
 
+const COLOR_REPO = 0x8b5cf6; // 紫（仮）
+
 function truncate(s: string, max: number): string {
   return s.length <= max ? s : s.slice(0, max - 1) + "…";
 }
@@ -89,6 +91,28 @@ export function buildStarMessage(p: { login: string; avatarUrl: string; repo: st
         url: `https://github.com/${p.repo}`,
         footer: { text: p.repo },
         color: COLOR_STAR,
+        timestamp: p.createdAt,
+      },
+    ],
+  };
+}
+
+/** リポジトリ作成のカード */
+export function buildRepoMessage(p: {
+  login: string;
+  avatarUrl: string;
+  repo: string;
+  createdAt: string;
+}): DiscordMessage {
+  return {
+    allowed_mentions: { parse: [] },
+    embeds: [
+      {
+        author: { name: card.repoHeading(p.login), icon_url: p.avatarUrl },
+        title: truncate(p.repo, 256),
+        url: `https://github.com/${p.repo}`,
+        footer: { text: p.repo },
+        color: COLOR_REPO,
         timestamp: p.createdAt,
       },
     ],

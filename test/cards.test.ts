@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildCommitMessage, buildPrMessage, buildStarMessage } from "../src/cards.ts";
+import { buildCommitMessage, buildPrMessage, buildRepoMessage, buildStarMessage } from "../src/cards.ts";
 
 describe("buildPrMessage", () => {
   it("作成者・タイトル・リンク・リポジトリと番号を出す", () => {
@@ -49,6 +49,18 @@ describe("buildStarMessage", () => {
     const e = m.embeds[0];
     expect(e.author.name).toBe("carol が jyogi/web-app をスターしました");
     expect(e.url).toBe("https://github.com/jyogi/web-app");
+    expect(m.allowed_mentions.parse).toEqual([]);
+  });
+});
+
+describe("buildRepoMessage", () => {
+  const base = { login: "dave", avatarUrl: "https://avatars.example/dave", repo: "dave/new-app", createdAt: "2026-11-26T05:00:00Z" };
+
+  it("作成者・リポジトリとリンクを出す", () => {
+    const m = buildRepoMessage(base);
+    const e = m.embeds[0];
+    expect(e.author.name).toBe("dave が新しいリポジトリを作成しました");
+    expect(e.url).toBe("https://github.com/dave/new-app");
     expect(m.allowed_mentions.parse).toEqual([]);
   });
 });

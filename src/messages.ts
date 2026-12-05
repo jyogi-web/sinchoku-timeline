@@ -19,6 +19,8 @@ export const msg = {
   // 仮の文言（ユーザーが差し替える）
   starOn: () => "スターを流すようにしました。",
   starOff: () => "スターを流さないようにしました。",
+  repoOn: () => "リポジトリの作成を流すようにしました。",
+  repoOff: () => "リポジトリの作成を流さないようにしました。",
   registerFirst: () => "先に `/register` で登録してください。",
 
   channelChanged: (channelId: string) => `投稿先を <#${channelId}> に変更しました。`,
@@ -35,6 +37,7 @@ export const card = {
     count === null ? `${github} がcommitを追加しました` : `${github} が${count}件のcommitを追加しました`,
   // 仮の文言
   starHeading: (github: string, repo: string) => `${github} が ${repo} をスターしました`,
+  repoHeading: (github: string) => `${github} が新しいリポジトリを作成しました`,
   commitFooter: (repo: string, branch: string) => `${repo} · ${branch}`,
 };
 
@@ -45,10 +48,10 @@ export const list = {
   empty: () => "登録者はいません。",
 };
 
-// ---- /state（仮の文言）。出す順番は commit、スター、名前 ----
+// ---- /state（仮の文言）。出す順番は commit、スター、リポジトリ、名前 ----
 export const myState = {
-  line: (pushEnabled: boolean, starEnabled: boolean, github: string) =>
-    `commit：${pushEnabled ? "オン" : "オフ"}　スター：${starEnabled ? "オン" : "オフ"}　\`${github}\``,
+  line: (pushEnabled: boolean, starEnabled: boolean, repoEnabled: boolean, github: string) =>
+    `commit：${pushEnabled ? "オン" : "オフ"}　スター：${starEnabled ? "オン" : "オフ"}　リポジトリ：${repoEnabled ? "オン" : "オフ"}　\`${github}\``,
 };
 
 // ---- §8.5 /ranking（仮の文言） ----
@@ -76,6 +79,9 @@ export function helpText(channelId: string | null): string {
     "`/star on | off`",
     "  スターを流すかを切り替えます。初期設定はonです。",
     "",
+    "`/repo on | off`",
+    "  リポジトリの作成を流すかを切り替えます。初期設定はoffです。",
+    "",
     "`/unregister`",
     "  登録を解除します。",
     "",
@@ -83,7 +89,7 @@ export function helpText(channelId: string | null): string {
     "  登録者の一覧を表示します。",
     "",
     "`/state`",
-    "  自分の設定（commit、スター、GitHub名）を表示します。",
+    "  自分の設定（commit、スター、リポジトリ、GitHub名）を表示します。",
     "",
     "`/config channel <#チャンネル>`",
     "  投稿先のチャンネルを変更します。",

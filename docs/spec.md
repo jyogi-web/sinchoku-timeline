@@ -78,6 +78,13 @@ GitHub の webhook はリポジトリ / organization / GitHub App のインス�
 - 表示：スターした人のアイコンと GitHub 名、スター先のリポジトリ（クリックでリポジトリへ）
 - 仮決め（issue #2 の未決定項目）：自分のリポジトリも流す／付け直しもそのつど流す／説明文・スター数は出さない／色は黄。文言は仮
 
+### 3.4 リポジトリの作成
+
+- Events API の `CreateEvent`（`payload.ref_type === "repository"`）を流す。追加の API リクエストは不要（投稿の 1 回だけ）
+- ユーザーごとに `/repo on` / `/repo off` で切り替え。**初期設定はオフ**
+- ブランチ・タグの作成、フォーク（`ForkEvent`）、非公開から公開への切り替え（`PublicEvent`）は流さない
+- 表示：作成した人のアイコンと GitHub 名、リポジトリ名（リンク付き）。説明文は出さない。色は紫。文言は仮
+
 ## 4. ポーリング
 
 - 5 分ごとに Cron で起動する
@@ -119,7 +126,9 @@ GitHub の webhook はリポジトリ / organization / GitHub App のインス�
 | `/push off` | 自分の commit を流さない（初期設定） |
 | `/star on` | スターをタイムラインに流す（初期設定） |
 | `/star off` | スターを流さない |
-| `/state` | 自分の設定（commit・スター・GitHub 名の順）を表示する。本人にだけ見える |
+| `/repo on` | リポジトリの作成をタイムラインに流す |
+| `/repo off` | リポジトリの作成を流さない（初期設定） |
+| `/state` | 自分の設定（commit・スター・リポジトリ・GitHub 名の順）を表示する。本人にだけ見える |
 | `/list` | 登録者の一覧を表示する（人数と GitHub ユーザー名。メンションはしない） |
 | `/config channel <#チャンネル>` | タイムラインの投稿先チャンネルを変更する。テキスト・アナウンスチャンネルと公開スレッド（フォーラムの投稿を含む）を選べる。プライベートスレッドとロックされたスレッドは不可 |
 | `/ranking` | 登録者を作成した PR の数で並べ、草が生えた日数を添えて表示する（§6.1） |
@@ -158,6 +167,7 @@ GitHub の webhook はリポジトリ / organization / GitHub App のインス�
 | `github_id` | INTEGER（UNIQUE） | GitHub のユーザー ID（commit の作者判定に使う）。同じ GitHub アカウントを複数の Discord ユーザーが登録することは許可しない |
 | `push_enabled` | INTEGER | commit 表示のオンオフ（0 / 1、初期値 0） |
 | `star_enabled` | INTEGER | スター表示のオンオフ（0 / 1、初期値 1） |
+| `repo_enabled` | INTEGER | リポジトリ作成表示のオンオフ（0 / 1、初期値 0） |
 | `etag` | TEXT（null 可） | 前回のレスポンスの ETag |
 | `seen_event_ids` | TEXT（null 可） | 前回取得したイベント ID の JSON 配列（最大 100 件）。null なら「登録直後」として扱う |
 | `last_polled_at` | INTEGER（null 可） | 最後に確認した時刻（処理順の決定に使う） |
@@ -193,6 +203,7 @@ GitHub の webhook はリポジトリ / organization / GitHub App のインス�
 | `/unregister` | 行を削除する（`contribution_months` の行も消す） |
 | `/push on/off` | `push_enabled` を更新する |
 | `/star on/off` | `star_enabled` を更新する |
+| `/repo on/off` | `repo_enabled` を更新する |
 | `/list` | `users` を全件取得する |
 | `/config channel` | `settings` の `channel_id` を更新する |
 | `/ranking` | `users` と `contribution_months` を全件取得し、新しく確定した月を `contribution_months` に保存する |
@@ -216,6 +227,8 @@ GitHub の webhook はリポジトリ / organization / GitHub App のインス�
 | `/unregister` | 登録を解除する |
 | `/push` | commitを流すかを切り替える |
 | `/push` の `on` / `off` | 流す / 流さない |
+| `/repo` | リポジトリの作成を流すかを切り替える |
+| `/repo` の `on` / `off` | 流す / 流さない |
 | `/list` | 登録者の一覧を表示する |
 | `/state` | 自分の設定を表示する |
 | `/config` | 設定を変更する（Discord の仕様で必須のため仮置き） |
@@ -238,6 +251,9 @@ GitHub の webhook はリポジトリ / organization / GitHub App のインス�
 | `/push` | オンにした | commitを流すようにしました。 |
 | `/push` | オフにした | commitを流さないようにしました。 |
 | `/push` | 未登録 | 先に `/register` で登録してください。 |
+| `/repo` | オンにした | リポジトリの作成を流すようにしました。 |
+| `/repo` | オフにした | リポジトリの作成を流さないようにしました。 |
+| `/repo` | 未登録 | 先に `/register` で登録してください。 |
 | `/config channel` | 変更した | 投稿先を `#{channel}` に変更しました。 |
 | `/config channel` | Bot に投稿権限がない | `#{channel}` に投稿する権限がありません。 |
 | 共通 | 内部エラー | エラーが発生しました。時間をおいて試してください。 |
@@ -286,6 +302,9 @@ PR のタイトル・commit のタイトルは GitHub の内容をそのまま�
 
 /push on | off
   commitを流すかを切り替えます。初期設定はoffです。
+
+/repo on | off
+  リポジトリの作成を流すかを切り替えます。初期設定はoffです。
 
 /unregister
   登録を解除します。
